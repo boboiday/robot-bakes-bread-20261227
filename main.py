@@ -17,6 +17,8 @@ DEST = DEST_DIR / "entry.png"
 # half-baked loaf, not the picture.
 MIN_CRUMB_BYTES = 10_000
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+JPEG_SIGNATURE = b"\xff\xd8"  # SOI marker; the shipped image is JPEG-encoded
+ACCEPTED_CRUSTS = (PNG_SIGNATURE, JPEG_SIGNATURE)
 
 
 def bake_atomically(data: bytes) -> None:
@@ -48,8 +50,12 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    if not dough.startswith(PNG_SIGNATURE):
-        print("that's not bread, it's a brick: entry.png lacks a PNG signature", file=sys.stderr)
+    if not dough.startswith(ACCEPTED_CRUSTS):
+        print(
+            "that's not bread, it's a brick: entry.png has neither a PNG "
+            "nor a JPEG crust (signature)",
+            file=sys.stderr,
+        )
         return 1
 
     DEST_DIR.mkdir(parents=True, exist_ok=True)
